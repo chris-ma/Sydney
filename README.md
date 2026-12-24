@@ -7,7 +7,7 @@ An interactive 3D model of central Sydney, cut out as a floating 10 × 10 km blo
 | File | What it is |
 |---|---|
 | `index.html` | The whole app: page, styles, shaders and code |
-| `city-data.js` | Processed map data (about 6.6 MB) |
+| `city-data.js` | Processed map data (about 6.8 MB) |
 
 There is no build step. Keep both files in the same folder and open `index.html`, or serve the folder with any static host. An internet connection is needed for the libraries, which load from jsDelivr.
 
@@ -19,12 +19,12 @@ There is no build step. Keep both files in the same folder and open `index.html`
 
 ## Controls
 
-Drag to orbit, scroll to zoom, and click the scene before using W A S D (Q and E for down and up). The bar at the bottom opens three panels, one at a time: **Adjust** (speed, date and weather, in Simulate only), **Map** (overhead map with pan, rotate, tilt and zoom buttons) and **Display** (detail level). Click the time at the top left for more conditions.
+Drag to orbit, scroll to zoom, and click the scene before using W A S D (Q and E for down and up). The bar at the bottom opens three panels, one at a time: **Adjust** (speed, date and weather, in Simulate only), **Camera** (pan, rotate, tilt and zoom buttons) and **Display** (detail level). Click the time at the top left for more conditions. The minimap at the top right moves the view when you click or drag it, and zooms when you scroll on it.
 
 ## Accuracy
 
-- Building footprints, heights, streets, rail and shoreline come from map data. Facades are generated patterns, not photographs.
-- CBD ground levels are estimated, because the source terrain includes rooftops.
+- Footprints, streets and rail come from map data. The main towers are modelled individually from traced outlines, mostly at published heights; about ten heights are estimates. Facades are generated, not photographs.
+- Ground heights and the shoreline come from NSW Spatial Services. Towers topped out but still being finished are shown complete.
 - Runoff and harbour colour are a simplified, sped-up model. Do not use them for flood or water-quality decisions.
 
 ## Libraries
@@ -35,7 +35,8 @@ Drag to orbit, scroll to zoom, and click the scene before using W A S D (Q and E
 
 - Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), Open Database License (ODbL) 1.0
 - Building footprints: Microsoft, ODbL 1.0
-- Terrain: Mapzen terrain tiles on AWS
+- Ground heights, shoreline, and aerials used to trace wharves and towers: © State of New South Wales (Spatial Services)
+- Terrain beyond: Mapzen terrain tiles on AWS
 - Processed tiles from [voidtype/sydrunner-world](https://github.com/voidtype/sydrunner-world)
 - Weather: [Open-Meteo](https://open-meteo.com/)
 
