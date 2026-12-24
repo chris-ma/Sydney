@@ -741,7 +741,7 @@ function shoreTexture(){const n=2000,d=new Float32Array(n*n),C=SIZE/n;for(let i=
   const u=new Uint8Array(n*n);for(let i=0;i<n*n;i++)u[i]=min(255,d[i]*C*4);const t=new THREE.DataTexture(u,n,n,THREE.RedFormat);t.minFilter=t.magFilter=THREE.LinearFilter;t.unpackAlignment=1;t.needsUpdate=true;return t}
 
 /* ============================================================ 11c. what stands on the shoreline */
-const BEACH=[[4010,-4630,480],[3208,743,170],[3531,433,100],[3855,22,130],[4021,-3356,124],[3385,-2943,24],[2507,-3275,48],[2619,-2751,55],[2943,-2614,58]],PROM=[];
+const BEACH=[[4010,-4630,480],[3208,743,170],[3531,433,100],[3855,22,130],[4021,-3356,124],[3385,-2943,24],[2507,-3275,48],[2619,-2751,55],[2943,-2614,58],[-254,-2703,23]],PROM=[];
 const inCity=(x,z)=>x>-1500&&x<900&&z>-1760&&z<700;
 function buildShore(){
   const sh=new Build(60000),sd_=new Build(6000),rail=new Build(40000),rocks=new Map(),jet=[],Q=[8,9,0,0];let o=0;
@@ -1716,6 +1716,7 @@ function trainStep(dt){
     else{const vm=min(t.sh?14:19,sqrt(max(0,2*.85*lim))+.2,sqrt(max(0,2*1.*max(0,(t.bl??1e9)-14))));t.v+=clamp(vm-t.v,-1.4*dt,.8*dt);t.v=max(0,t.v);t.s+=t.dir*t.v*dt;if(lim<.9&&lim>-2){t.dw=t.D=nx?24:20;t.hold=nx;t.at=nx;t.v=0;if(!nx)t.rev=1}if(t.hold&&(t.s-t.hold.s)*t.dir>TLEN)t.hold=null;if(t.dir>0?t.s>r.len+TLEN+20:t.s<-TLEN-20){if(t.sh){t.dir*=-1;t.s=t.dir>0?0:r.len}else t.s=t.dir>0?0:r.len;t.hold=null}}
     t.c=[];for(let i=0;i<NCAR&&nb<420;i++){const s=carS(t,i),A=t.dir>0?_a:_b,B=t.dir>0?_b:_a;if(railAt(r,s+7,_a)&&railAt(r,s-7,_b)){const x=(_a[0]+_b[0])/2,y=(_a[1]+_b[1])/2+.05,z=(_a[2]+_b[2])/2,dx=A[0]-B[0],dy=A[1]-B[1],dz=A[2]-B[2],l=hypot(dx,dz)||1;pose(TRAINS.b,nb++,x,y,z,dx,dy,dz);t.c.push([x,y,z,dx/l,dz/l,i]);if(i===0&&nh<60)pose(TRAINS.h,nh++,x,y,z,dx,dy,dz);if(i===NCAR-1&&nt<60)pose(TRAINS.t,nt++,x,y,z,-dx,-dy,-dz);
         if(t.op&&t.at&&no<158&&(x-cx.x)**2+(z-cx.z)**2<360000){const sg=t.at.left*t.dir;for(const q of TRAINS.doorAt)pose(TRAINS.o,no++,x+dx/l*q,y+dy/14*q,z+dz/l*q,sg*-dx,sg*-dy,sg*-dz)}}}}
+  if((cx.x-0)**2+(cx.z+2600)**2<9e6)for(const p of TRAINS.park||[])if(nb<420){pose(TRAINS.b,nb++,p[0],p[1],p[2],p[3],p[4],p[5]);if(p[6]&&nh<60)pose(TRAINS.h,nh++,p[0],p[1],p[2],-p[3],-p[4],-p[5])}
   for(const[o,n]of[[TRAINS.b,nb],[TRAINS.h,nh],[TRAINS.t,nt],[TRAINS.o,no]]){o.count=n;o.instanceMatrix.needsUpdate=true}}
 /* passengers: up the stairs, wait behind the line, on through an open door; others step off and leave by the stairs */
 function paxStep(dt,hour,out){
@@ -1834,7 +1835,7 @@ function activityStep(dt,t,fx_,fz,hour,rain,high,out){
 const step01=x=>x>0?1:0;
 
 /* ============================================================ 15b. names on hover, and riding a train */
-const NAMES=[['Sydney Opera House',516,-1300,82],['Luna Park',62,-2330,95],['Kirribilli House',1010,-2180,30],['Admiralty House',1075,-2140,40],['Sydney Tower Eye',-29,188,20],['Queen Victoria Building',-240,333,96],['Sydney Town Hall',-286,488,46],['Strand Arcade',-152,71,50],['Dymocks Building',-179,129,28],['St Mary\'s Cathedral',370,255,52],['General Post Office, Martin Place',-148,-111,45],['Hyde Park',200,420,150],['Royal Botanic Garden',700,-800,320],['The Domain',560,60,190],['Art Gallery of NSW',760,20,75],['International Convention Centre',-850,730,175],['SEA LIFE Sydney Aquarium',-668,92,70],['Taronga Zoo',2930,-2800,330],['Circular Quay Station',150,-822,95],['Central Station',-250,1560,150],['Milsons Point Station',186,-2547,85],['Overseas Passenger Terminal',117,-1080,120],['Museum of Contemporary Art',70,-900,50],['Observatory Hill',-230,-960,90],['Barangaroo Reserve',-640,-1330,170],['Tumbalong Park',-660,760,60],['Chinese Garden of Friendship',-600,900,75],['Pyrmont Bridge',-790,215,95],['Moore Park Golf Course',1010,3480,430],['Sydney Cricket Ground',1477,2511,118],['Allianz Stadium',1490,2235,112],['North Sydney Oval',-69,-4065,95],['Bradleys Head',3400,-1880,190],['Clifton Gardens Wharf and Baths',4060,-3250,70],['Clifton Gardens Reserve',3950,-3370,110],['Chowder Bay',4200,-3330,90],['Chowder Head',4040,-2950,170],['Rawson Oval',3420,-3740,70],['Bradleys Head Lighthouse',3432,-1626,22],['Blues Point Reserve',-530,-2030,110],['Clarkes Point Reserve',-3340,-2860,160],['Clarkes Point Wharf',-3502,-2796,30],['Woolwich Dock',-3480,-2990,80],['Pier 1',-139,-1620,62],['Pier 2/3',-255,-1521,75],['Pier 4/5',-352,-1470,80],['Pier 6/7',-448,-1435,80],['Pier 8/9',-545,-1410,65],['Sydney Fish Market',-1655,600,105],['Old Fish Market site',-1540,480,70],['Wentworth Park',-1500,780,130],['Iron Cove Bridge',-4385,-890,190],['The Bay Run',-4640,-420,260],['Drummoyne Pool',-4560,-985,35],['Harbourside',-890,320,85],['Cockle Bay Wharf',-560,390,80],['Birkenhead Point',-4330,-1290,120],['Fort Denison',1505,-1545,50],['Anzac Bridge',-2290,46,320],['Garden Island',1500,-800,260],['Mrs Macquarie\'s Chair',1180,-1330,90],['Government House',620,-900,60],['Conservatorium of Music',400,-560,60],['State Library of NSW',330,-190,45],['The Rocks',-20,-1010,110],['Cockatoo Island',-3480,-2150,260],['Goat Island',-1500,-1720,170],['Hyde Park Barracks',330,30,35],['Woolloomooloo Finger Wharf',960,-160,110],['Australian Museum',330,560,50],['ANZAC Memorial',215,780,28],['Darling Harbour',-760,330,130],['Sydney Fish Market',-1560,560,90],['Maritime Museum',-900,40,90],['North Sydney Olympic Pool',150,-2470,45],['Bondi Junction',3664,2426,120],['Victoria Park',-1500,2300,140],['University of Sydney',-1950,2350,260]];
+const NAMES=[['Sydney Opera House',516,-1300,82],['Luna Park',62,-2330,95],['Kirribilli House',1010,-2180,30],['Admiralty House',1075,-2140,40],['Sydney Tower Eye',-29,188,20],['Queen Victoria Building',-240,333,96],['Sydney Town Hall',-286,488,46],['Strand Arcade',-152,71,50],['Dymocks Building',-179,129,28],['St Mary\'s Cathedral',370,255,52],['General Post Office, Martin Place',-148,-111,45],['Hyde Park',200,420,150],['Royal Botanic Garden',700,-800,320],['The Domain',560,60,190],['Art Gallery of NSW',760,20,75],['International Convention Centre',-850,730,175],['SEA LIFE Sydney Aquarium',-668,92,70],['Taronga Zoo',2930,-2800,330],['Circular Quay Station',150,-822,95],['Central Station',-250,1560,150],['Milsons Point Station',186,-2547,85],['Overseas Passenger Terminal',117,-1080,120],['Museum of Contemporary Art',70,-900,50],['Observatory Hill',-230,-960,90],['Barangaroo Reserve',-640,-1330,170],['Tumbalong Park',-660,760,60],['Chinese Garden of Friendship',-600,900,75],['Pyrmont Bridge',-790,215,95],['Moore Park Golf Course',1010,3480,430],['Sydney Cricket Ground',1477,2511,118],['Allianz Stadium',1490,2235,112],['North Sydney Oval',-69,-4065,95],['Bradleys Head',3400,-1880,190],['Clifton Gardens Wharf and Baths',4060,-3250,70],['Lavender Bay Wharf',-168,-2712,26],['Lavender Bay Viaduct',-225,-2757,42],['Lavender Bay Train Sidings',0,-2560,75],["Wendy's Secret Garden",-100,-2762,48],['Clifton Gardens Reserve',3950,-3370,110],['Chowder Bay',4200,-3330,90],['Chowder Head',4040,-2950,170],['Rawson Oval',3420,-3740,70],['Bradleys Head Lighthouse',3432,-1626,22],['Blues Point Reserve',-530,-2030,110],['Clarkes Point Reserve',-3340,-2860,160],['Clarkes Point Wharf',-3502,-2796,30],['Woolwich Dock',-3480,-2990,80],['Pier 1',-139,-1620,62],['Pier 2/3',-255,-1521,75],['Pier 4/5',-352,-1470,80],['Pier 6/7',-448,-1435,80],['Pier 8/9',-545,-1410,65],['Sydney Fish Market',-1655,600,105],['Old Fish Market site',-1540,480,70],['Wentworth Park',-1500,780,130],['Iron Cove Bridge',-4385,-890,190],['The Bay Run',-4640,-420,260],['Drummoyne Pool',-4560,-985,35],['Harbourside',-890,320,85],['Cockle Bay Wharf',-560,390,80],['Birkenhead Point',-4330,-1290,120],['Fort Denison',1505,-1545,50],['Anzac Bridge',-2290,46,320],['Garden Island',1500,-800,260],['Mrs Macquarie\'s Chair',1180,-1330,90],['Government House',620,-900,60],['Conservatorium of Music',400,-560,60],['State Library of NSW',330,-190,45],['The Rocks',-20,-1010,110],['Cockatoo Island',-3480,-2150,260],['Goat Island',-1500,-1720,170],['Hyde Park Barracks',330,30,35],['Woolloomooloo Finger Wharf',960,-160,110],['Australian Museum',330,560,50],['ANZAC Memorial',215,780,28],['Darling Harbour',-760,330,130],['Sydney Fish Market',-1560,560,90],['Maritime Museum',-900,40,90],['North Sydney Olympic Pool',150,-2470,45],['Bondi Junction',3664,2426,120],['Victoria Park',-1500,2300,140],['University of Sydney',-1950,2350,260]];
 let tipE=null,tipT=0,RIDE=null;
 function nameAt(x,y){
   const o=camera.position,d=controls.dir(x,y);
@@ -1898,7 +1899,7 @@ const siteFrag=/*glsl*/`{int k=int(vF.x+.5);vec2 q=vQ,w=fwidth(q)+1e-4;float n=f
 const siteMat=(surf)=>std({vertexColors:true,roughness:.92,side:THREE.DoubleSide,...(surf?{polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-8}:{})},{vHead:'attribute vec4 aD;varying vec4 vF;varying vec2 vQ;',vPos:'vF=aD;vQ=uv;'+(surf?'transformed.y+=distance(cameraPosition,position)*.00005*(1.+aD.y);':''),fHead:FACADE+PULSE+'varying vec4 vF;varying vec2 vQ;float sGl=0.;float sId=.5;\n',fColor:siteFrag,
   fRough:'{int k=int(vF.x+.5);if(k==21||k==25)roughnessFactor=.46;if(k==27)roughnessFactor=.5;roughnessFactor=mix(roughnessFactor,.10,sGl);roughnessFactor=mix(roughnessFactor,.30,uWet*step(8.5,vF.x));}',
   fMetal:'metalnessFactor=mix(0.,.45,sGl);',
-  fEmis:'if(uNight>.001){int k=int(vF.x+.5);totalEmissiveRadiance+=diffuseColor.rgb*vec3(1.,.72,.44)*uNight*(k>=9&&k<=16||k==19?.22:k>=20?.20:.02);if(sGl>0.)totalEmissiveRadiance+=vec3(1.,.70,.40)*sGl*uNight*step(.42,sId)*(.35+.5*sId);if(k==30)totalEmissiveRadiance+=vec3(1.,.95,.85)*uNight*1.1;}'});
+  fEmis:'if(uNight>.001){int k=int(vF.x+.5);totalEmissiveRadiance+=diffuseColor.rgb*vec3(1.,.72,.44)*uNight*(k==10?.05:k>=9&&k<=16||k==19?.22:k>=20?.20:.02);if(sGl>0.)totalEmissiveRadiance+=vec3(1.,.70,.40)*sGl*uNight*step(.42,sId)*(.35+.5*sId);if(k==30)totalEmissiveRadiance+=vec3(1.,.95,.85)*uNight*1.1;}'});
 
 /* ---- a small kit of flat-faced parts, all in one mesh per site */
 class Site{constructor(){this.B=new Build(8192)}
@@ -1935,7 +1936,7 @@ function jetty(S,a,b,w,y,o={}){const l=hypot(b[0]-a[0],b[1]-a[1]),u=[(b[0]-a[0])
   for(let s=o.s0??1;s<=l;s+=o.gap||6)for(const t of[-w/2+.1,w/2-.1]){const p=P(s,t,0);S.tube(p[0],p[2],-3,y+(o.up??.9),.17,.15,'plain',TMB,6)}return{P,l,u,n}}
 const berth=(x,z,a,k,s)=>BOATS.berth.push({x,z,a,k,s});
 
-function buildSites(){BOATS.berth=[];buildSurfaces();buildGrounds();buildWalshBay();buildDarling();buildFishMarket();buildIronCove();buildHeads();buildMosman()}
+function buildSites(){BOATS.berth=[];buildSurfaces();buildGrounds();buildWalshBay();buildDarling();buildFishMarket();buildIronCove();buildHeads();buildMosman();buildLavender()}
 /* ---- SCG, the stadium next door, North Sydney Oval, flags on the greens */
 function buildGrounds(){
   const S=new Site(),g0=groundY(...ST.scg.c)+.1;
@@ -2065,6 +2066,46 @@ function buildMosman(){const S=new Site(),T=new Site(),M=ST.mos,W=[.72,.72,.69];
   // shade sails over the playground
   for(const s of M.sail){const q=prs(s),y=max(...q.map(p=>groundY(...p))),H=[5.2,3.4,5.2,3.4],P=q.map((p,i)=>[p[0],y+H[i],p[1]]);S.q(...P,'plain',[.13,.14,.17]);q.forEach((p,i)=>S.tube(p[0],p[1],groundY(...p)-.2,y+H[i]+.2,.10,.09,'plain',[.5,.5,.5],6))}
   prs(M.boats).forEach(([x,z],i)=>berth(x,z,1.2+i*.9,i===2?1:0,i===2?1.5:.9));
+  S.mesh({block:1});T.mesh({tread:1})}
+
+/* ---- Lavender Bay: the red brick viaduct of six arches, the electric car sidings, the long wharf and the private jetties */
+function buildLavender(){const S=new Site(),T=new Site(),L=ST.lav,B=prs(L.b),H=prs(L.h),Y=L.y,N=B.length,BR=[.46,.235,.165],CP=[.62,.52,.40],ST_=[.40,.41,.42],RL=[.36,.27,.21];
+  const cum=[0];for(let i=1;i<N;i++)cum.push(cum[i-1]+hypot((B[i][0]+H[i][0]-B[i-1][0]-H[i-1][0])/2,(B[i][1]+H[i][1]-B[i-1][1]-H[i-1][1])/2));
+  const at=(s,f,h=0)=>{s=clamp(s,0,cum[N-1]-.01);let i=0;while(cum[i+1]<=s)i++;const k=(s-cum[i])/(cum[i+1]-cum[i]),p=(P,q)=>lerp(P[i][q],P[i+1][q],k);return[lerp(p(B,0),p(H,0),f),lerp(Y[i],Y[i+1],k)+h,lerp(p(B,1),p(H,1),f)]},kAt=s=>{let i=0;while(i<N-2&&cum[i+1]<=s)i++;return lerp(L.k[i],L.k[i+1],clamp((s-cum[i])/(cum[i+1]-cum[i])))};
+  const s0=L.arch[0],sp=L.arch[1],n=L.arch[2],end=cum[N-1],s1=s0+sp*n,start=24;
+  // ballast bed
+  for(let s=start;s<end-.1;s+=4){const e=min(end,s+4);S.q(at(s,0),at(e,0),at(e,1),at(s,1),'plain',[.255,.225,.20],null,0,0,[0,1,0])}
+  // solid brick walls, with a stone coping and a steel handrail
+  const face=(s,e,f,lo)=>{const a=at(s,f,.55),b=at(e,f,.55),ga=lo?lo(s):min(a[1]-.6,groundY(a[0],a[2])-1.4),gb=lo?lo(e):min(b[1]-.6,groundY(b[0],b[2])-1.4);S.q([a[0],ga,a[2]],[b[0],gb,b[2]],b,a,'brick',BR,[[s,ga],[e,gb],[e,b[1]],[s,a[1]]])};
+  for(let s=start;s<end-.1;s+=4){const e=min(end,s+4),m=(s+e)/2;for(const f of[0,1]){if(s<s0||e>s1){let q=s,r=e;if(s<s0&&e>s0)r=s0;if(s<s1&&e>s1)q=s1;face(q,r,f)}
+      S.bar(at(s,f,.62),at(e,f,.62),.62,.20,'plain',CP);S.bar(at(s,f,1.65),at(e,f,1.65),.06,.06,'steel',ST_);S.bar(at(s,f,.7),at(s,f,1.65),.06,.06,'steel',ST_)}}
+  // the arches: each opening is cut into both faces, with the barrel vault between
+  const M=14,pier=1.7;for(let a=0;a<n;a++){const x0=s0+a*sp,cl=sp-pier,crown=1.25,rise=3.7;for(const f of[0,1]){face(x0,x0+pier/2,f);face(x0+sp-pier/2,x0+sp,f)}
+    const top=t=>-(crown+rise*(1-sqrt(max(0,1-(2*t-1)**2))));for(let j=0;j<M;j++){const t0=j/M,t1=(j+1)/M,q0=x0+pier/2+cl*t0,q1=x0+pier/2+cl*t1,h0=top(t0),h1=top(t1);
+      for(const f of[0,1]){S.q(at(q0,f,h0),at(q1,f,h1),at(q1,f,.55),at(q0,f,.55),'brick',BR,[[q0,h0],[q1,h1],[q1,.55],[q0,.55]]);const o=f?.012:-.012;S.q(at(q0,f+o,h0),at(q1,f+o,h1),at(q1,f+o,h1+.55),at(q0,f+o,h0+.55),'plain',[.36,.17,.12])}
+      S.q(at(q0,0,h0),at(q1,0,h1),at(q1,1,h1),at(q0,1,h0),'brick',[.34,.18,.13],[[0,q0],[0,q1],[8,q1],[8,q0]],0,0,[0,-1,0])}
+    for(const e of[x0+pier/2,x0+sp-pier/2]){const p=at(e,0,-(crown+rise)),q=at(e,1,-(crown+rise)),g=min(groundY(p[0],p[2]),groundY(q[0],q[2]))-1.4;if(g<p[1])S.q([p[0],g,p[2]],[q[0],g,q[2]],q,p,'brick',[.38,.20,.14])}}
+  // end wall by Luna Park, and the headshunt beside it
+  {const a=at(end,0,.55),b=at(end,1,.55);S.q([a[0],1,a[2]],[b[0],1,b[2]],b,a,'brick',BR);const r=prs(L.stub),y=Y[N-1];S.cap(r,y,'plain',[.255,.225,.20]);S.wall(r,1,y+.5,'brick',BR)}
+  // tunnel mouth in the hillside
+  {const p=at(start,.5),q=at(start+4,.5),l=hypot(q[0]-p[0],q[2]-p[2]),u=[(q[0]-p[0])/l,(q[2]-p[2])/l],m=[-u[1],u[0]],P=(o,h,d=0)=>[p[0]+m[0]*o+u[0]*d,p[1]+h,p[2]+m[1]*o+u[1]*d];S.q(P(-8,-1),P(8,-1),P(8,8),P(-8,8),'brick',BR);S.bar(P(-8.3,8.1),P(8.3,8.1),.9,.5,'plain',CP);let pr=null;for(let i=0;i<=14;i++){const a=PI*i/14,c=[cos(a)*4.1,1.9+sin(a)*4.1],o=[cos(a)*4.8,1.9+sin(a)*4.8];if(pr){S.q(P(pr[0][0],-.4,.08),P(c[0],-.4,.08),P(c[0],c[1],.08),P(pr[0][0],pr[0][1],.08),'plain',[.012,.012,.012]);S.q(P(...pr[0],.12),P(...c,.12),P(...o,.12),P(...pr[1],.12),'plain',CP)}pr=[c,o]}}
+  // tracks: one line over the viaduct fans out into five sidings
+  const TK=[.12,.31,.5,.69,.88],tf=(t,s)=>.5+(t-.5)*kAt(s),dv=cum[N-1]*.52,rails=[];TK.forEach((t,ti)=>{const st=ti===2?start:s0+sp*n+22,g=[];for(let s=st;s<=end-3;s+=3)g.push(s);const pt=s=>at(s,tf(t,s),.05);
+    for(let i=0;i+1<g.length;i++){const a=pt(g[i]),b=pt(g[i+1]),l=hypot(b[0]-a[0],b[2]-a[2])||1,nx=-(b[2]-a[2])/l,nz=(b[0]-a[0])/l;if(ti!==2&&kAt(g[i])<.08)continue;for(const o of[-.75,.75])S.bar([a[0]+nx*o,a[1]+.17,a[2]+nz*o],[b[0]+nx*o,b[1]+.17,b[2]+nz*o],.08,.14,'steel',RL);
+      for(let k=0;k<4;k++){const f=k/4,c=[lerp(a[0],b[0],f),lerp(a[1],b[1],f)+.04,lerp(a[2],b[2],f)],ux=(b[0]-a[0])/l*.13,uz=(b[2]-a[2])/l*.13;S.q([c[0]+nx*1.25-ux,c[1],c[2]+nz*1.25-uz],[c[0]+nx*1.25+ux,c[1],c[2]+nz*1.25+uz],[c[0]-nx*1.25+ux,c[1],c[2]-nz*1.25+uz],[c[0]-nx*1.25-ux,c[1],c[2]-nz*1.25-uz],'plain',[.17,.135,.105],null,0,0,[0,1,0])}
+      const w=5.6;S.bar([a[0],a[1]+w,a[2]],[b[0],b[1]+w,b[2]],.035,.035,'plain',[.05,.05,.05])}
+    if(ti!==2||1){const b=pt(end-3);S.bar([b[0]-1.2,b[1]+.9,b[2]],[b[0]+1.2,b[1]+.9,b[2]],.35,.35,'plain',[.55,.10,.07]);for(const o of[-.75,.75])S.bar([b[0]+o,b[1],b[2]],[b[0]+o,b[1]+.9,b[2]],.2,.2,'steel',ST_)}
+    rails.push({pt})});
+  for(let s=start+18;s<end-6;s+=36){const a=at(s,.02),b=at(s,.98);for(const p of[a,b])S.bar([p[0],p[1],p[2]],[p[0],p[1]+7,p[2]],.24,.24,'steel',ST_);S.bar([a[0],a[1]+6.7,a[2]],[b[0],b[1]+6.7,b[2]],.22,.34,'steel',ST_)}
+  // three trains stabled between the peaks
+  TRAINS.park=[];for(const[ti,k]of[[1,6],[3,7],[4,5]]){const pt=rails[ti].pt;for(let i=0;i<k;i++){const m=end-16-20.2*i,a=pt(m+7),b=pt(m-7),d=[a[0]-b[0],a[1]-b[1],a[2]-b[2]],l=hypot(...d);TRAINS.park.push([(a[0]+b[0])/2,(a[1]+b[1])/2+.22,(a[2]+b[2])/2,d[0],d[1],d[2],i===k-1])}}
+  // Lavender Bay Wharf and its lower landing, then the private jetties
+  const run=(r,y,s1,ped=2)=>{const w=[];for(let s=0;s<=s1;s+=2.5)w.push(r.P(s,0,y));addWay(w,1,{ped})};
+  {const[a,b]=prs(L.wharf),y=2.3,r=jetty(T,a,b,3.2,y,{gap:4.5,up:.3,s0:3,col:[.26,.20,.15]}),[c,d]=prs(L.head);jetty(T,c,d,4.2,y-.05,{gap:3,up:1,col:[.26,.20,.15]});run(r,y,r.l,3);for(const e of[.55,1.05])S.bar(r.P(2,1.5,y+e),r.P(r.l-3,1.5,y+e),.07,.08,'plain',[.70,.70,.66]);for(let s=2;s<r.l-2;s+=2.6)S.bar(r.P(s,1.5,y),r.P(s,1.5,y+1.05),.08,.08,'plain',[.70,.70,.66]);for(const s of[r.l*.3,r.l*.6,r.l-3]){S.bar(r.P(s,1.4,y),r.P(s,1.4,y+4.2),.1,.1,'plain',[.2,.22,.2]);S.bar(r.P(s,1.4,y+4.2),r.P(s,.9,y+4.2),.24,.12,'lamp',[.9,.9,.8])}
+    for(const s of[r.l*.45,r.l*.75]){S.bar(r.P(s-.9,1.1,y+.45),r.P(s+.9,1.1,y+.45),.45,.07,'plain',[.33,.22,.14])}}
+  for(const j of L.jet)jetty(T,[j[0],j[1]],[j[2],j[3]],j[4],1.75,{gap:5,up:.7});
+  {const r=prs(L.barge);S.wall(r,-.6,.9,'plain',[.16,.17,.18]);S.cap(r,.9,'timber',[.34,.32,.29]);const m=[(r[0][0]+r[2][0])/2,(r[0][1]+r[2][1])/2];S.bar([m[0],.9,m[1]],[m[0],3.3,m[1]],2.6,2.6,'plain',[.24,.36,.30]);S.bar([m[0]+4,.9,m[1]],[m[0]+4,8,m[1]],.4,.4,'steel',[.60,.47,.12]);S.bar([m[0]+4,7.8,m[1]],[m[0]-2,10.5,m[1]-3],.3,.3,'steel',[.60,.47,.12])}
+  for(const b of L.boats)berth(b[0],b[1],b[2],b[3],b[4]);
   S.mesh({block:1});T.mesh({tread:1})}
 
 /* ============================================================ 12. things that move */
