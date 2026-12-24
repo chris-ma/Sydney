@@ -8,8 +8,9 @@ An interactive 3D model of central Sydney, cut out as a floating 10 × 10 km blo
 |---|---|
 | `index.html` | The whole app: page, styles, shaders and code |
 | `city-data.js` | Processed map data (about 6.8 MB) |
+| `people-data.js` | Body shapes for the pedestrians (about 1.3 MB) |
 
-There is no build step. Keep both files in the same folder and open `index.html`, or serve the folder with any static host. An internet connection is needed for the libraries, which load from jsDelivr.
+There is no build step. Keep all three files in the same folder and open `index.html`, or serve the folder with any static host. An internet connection is needed for the libraries, which load from jsDelivr.
 
 ## Modes
 
@@ -19,11 +20,22 @@ There is no build step. Keep both files in the same folder and open `index.html`
 
 ## Controls
 
-Drag to orbit, scroll to zoom, and click the scene before using W A S D (Q and E for down and up). The bar at the bottom opens three panels, one at a time: **Adjust** (speed, date and weather, in Simulate only), **Camera** (pan, rotate, tilt and zoom buttons) and **Display** (detail level). Click the time at the top left for more conditions. The minimap at the top right moves the view when you click or drag it, and zooms when you scroll on it.
+Navigation works like an online map.
+
+| Action | Mouse or keyboard | Touch |
+|---|---|---|
+| Move | Drag, or arrow keys | One finger |
+| Zoom to a point | Scroll or double-click | Pinch or double-tap |
+| Turn and tilt | Right-drag, Ctrl + drag, or Shift + arrow keys | Twist, or slide two fingers up or down |
+| Face north | Compass button, or `N` | Compass button |
+| Switch 2D/3D | 2D/3D button, or `O` | 2D/3D button |
+
+The bar at the bottom opens two panels, one at a time: **Adjust** (speed, date and weather, in Simulate only) and **Display** (detail level, minimap, and a button back to Circular Quay). Click the time at the top left for more conditions. The minimap at the top right moves the view when you click or drag it, and zooms when you scroll on it.
 
 ## Accuracy
 
 - Footprints, streets and rail come from map data. The main towers are modelled individually from traced outlines, mostly at published heights; about ten heights are estimates. Facades are generated, not photographs.
+- The Opera House, Harbour Bridge approaches, Luna Park and Kirribilli Point are modelled individually from aerials and photographs. Fine details and some heights are estimates. Luna Park's entrance face and signs are left out.
 - Ground heights and the shoreline come from NSW Spatial Services. Towers topped out but still being finished are shown complete.
 - Runoff and harbour colour are a simplified, sped-up model. Do not use them for flood or water-quality decisions.
 
@@ -38,6 +50,7 @@ Drag to orbit, scroll to zoom, and click the scene before using W A S D (Q and E
 - Ground heights, shoreline, and aerials used to trace wharves and towers: © State of New South Wales (Spatial Services)
 - Terrain beyond: Mapzen terrain tiles on AWS
 - Processed tiles from [voidtype/sydrunner-world](https://github.com/voidtype/sydrunner-world)
+- People: body shapes from the [MakeHuman](https://github.com/makehumancommunity/makehuman) base mesh and targets, CC0 1.0. Clothes, hair and face paint were made for this project
 - Weather: [Open-Meteo](https://open-meteo.com/)
 
 `city-data.js` is a derived database and is available under the [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). Keep the on-screen map credit if you reuse it.
