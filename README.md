@@ -19,7 +19,7 @@ There is no build step. Keep both files in the same folder and open `index.html`
 
 ## Controls
 
-Drag to orbit, scroll to zoom, and click the scene before using W A S D (Q and E for down and up). The overhead map and its buttons pan, rotate, tilt and zoom.
+Drag to orbit, scroll to zoom, and click the scene before using W A S D (Q and E for down and up). The bar at the bottom opens three panels, one at a time: **Adjust** (speed, date and weather, in Simulate only), **Map** (overhead map with pan, rotate, tilt and zoom buttons) and **Display** (detail level). Click the time at the top left for more conditions.
 
 ## Accuracy
 
