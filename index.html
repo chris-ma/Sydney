@@ -6,7 +6,7 @@
 <title>Sydney, live in 3D</title>
 <meta name="claude:search" content="Interactive 3D model of central Sydney, cut out as a floating 10 km block and drawn in the browser with three.js. Real time mode follows the current Sydney time and weather; Simulate lets you pick the date, speed and weather. A small map and buttons pan, rotate, tilt and zoom the camera. Scrub the time of day for real sun positions and shadows, set cloud, wind and rain, and watch trees, harbour waves, wet streets and brown stormwater plumes respond. Cars, trains, ferries, planes and people move through a city built from OpenStreetMap footprints. City simulator, digital twin, weather sandbox.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Josefin+Sans:wght@600&display=swap">
 <style>
 :root{color-scheme:dark;--ink:#f3f7f8;--dim:#b4c6cc;--panel:rgba(9,28,38,.74);--line:rgba(210,235,240,.16);--hot:#ffc857}
 *{box-sizing:border-box;min-width:0}
@@ -68,6 +68,7 @@ body::before{content:"";position:fixed;left:0;top:0;width:460px;height:230px;poi
 #nav #cmp{border-radius:50%;cursor:ew-resize}#nav #cmp svg{width:30px;height:30px;stroke:none}#nav #d2{border-radius:9px}
 #zm{display:grid;border-radius:9px;overflow:hidden}#zm button+button{border-top:1px solid var(--line)}
 #tip{position:fixed;left:0;top:0;font-size:15px;font-weight:600;white-space:nowrap;text-shadow:0 1px 3px #000,0 0 10px rgba(0,0,0,.85),0 0 2px #000;pointer-events:none;opacity:0;transition:opacity .15s;z-index:4}#tip.on{opacity:1}
+#tip.bm{font:600 clamp(25px,2.5vw,36px)/1.02 "Josefin Sans","Futura","Century Gothic",system-ui,sans-serif;letter-spacing:.015em;color:#fffaf0;text-align:center;white-space:normal;text-wrap:balance;width:max-content;max-width:min(560px,calc(100vw - 48px));text-shadow:0 1px 2px rgba(6,16,22,.95),0 0 5px rgba(6,16,22,.8),0 0 18px rgba(6,16,22,.75)}
 #off{position:fixed;left:50%;top:18px;transform:translateX(-50%);z-index:5;padding:9px 16px;background:rgba(10,28,38,.72)}#off[hidden]{display:none}
 #hint{position:fixed;left:50%;bottom:calc(var(--dk,80px) + 26px);transform:translateX(-50%);margin:0;font-size:15px;text-align:center;text-shadow:0 1px 4px #000,0 0 12px rgba(0,0,0,.7);pointer-events:none;transition:opacity .6s;width:max-content;max-width:calc(100vw - 150px)}#hint.off{opacity:0}
 #set{width:min(330px,calc(100vw - 24px));font-size:14px}#set p{margin:8px 0 0;font-size:13px;color:var(--dim)}#set a{color:inherit}#q{margin:6px 0 4px}#home{border:1px solid var(--line);width:100%;margin-top:4px}
@@ -1978,10 +1979,10 @@ function nameAt(x,y){
   if(!p)return null;for(const t of TW.towers){let c=false;const a=t.p,n=a.length;if(abs(a[0]-p.x)>120||abs(a[1]-p.z)>120)continue;const X=p.x+d.x*1.5,Z=p.z+d.z*1.5;for(let i=0,j=n-2;i<n;j=i,i+=2)if((a[i+1]>Z)!==(a[j+1]>Z)&&X<(a[j]-a[i])*(Z-a[i+1])/(a[j+1]-a[i+1])+a[i])c=!c;if(c){let X0_=1e9,X1=-1e9,Z0_=1e9,Z1=-1e9;for(let i=0;i<n;i+=2){X0_=min(X0_,a[i]);X1=max(X1,a[i]);Z0_=min(Z0_,a[i+1]);Z1=max(Z1,a[i+1])}return{t:t.n,b:[(X0_+X1)/2,(Z0_+Z1)/2,hypot(X1-X0_,Z1-Z0_)*.8]}}}
   for(const w of TW.wharf)if(hypot((w[1]+w[3])/2-p.x,(w[2]+w[4])/2-p.z)<22)return{t:w[0]+' Wharf',b:[(w[1]+w[3])/2,(w[2]+w[4])/2,30]};
   let b=null,bs=1;for(const[n,X,Z,R]of NAMES){const e=hypot(p.x-X,p.z-Z)/R;if(e<1&&R*(.35+e)<(b?b[1]:1e9)){b=[n,R*(.35+e),X,Z,R]}}return b?{t:b[0],b:[b[2],b[3],b[4]]}:null}
-function tip(q,x,y){beamAt(q);tipE=tipE||$('tip');if(!q){tipE.classList.remove('on');return}tipE.textContent=q.t;const w=tipE.offsetWidth;tipE.style.transform=`translate(${clamp(x+16,8,innerWidth-w-8)}px,${clamp(y+(y>innerHeight-70?-40:18),8,innerHeight-34)}px)`;tipE.classList.add('on')}
+function tip(q,x,y){beamAt(q);tipE=tipE||$('tip');if(!q){tipE.classList.remove('on');return}if(tipE.textContent!==q.t)tipE.textContent=q.t;tipE.classList.toggle('bm',!!q.b);if(q.b){BEAM.lab=tipE;BEAM.w=0;labelStep();tipE.classList.add('on');return}BEAM.lab=null;const w=tipE.offsetWidth;tipE.style.transform=`translate(${clamp(x+16,8,innerWidth-w-8)}px,${clamp(y+(y>innerHeight-70?-40:18),8,innerHeight-34)}px)`;tipE.classList.add('on')}
 /* a fingertip is wider than a small landmark, so a near miss still counts */
 function nearTap(x,y){for(const r of[12,24])for(let i=0;i<8;i++){const q=nameAt(x+cos(i*PI/4)*r,y+sin(i*PI/4)*r);if(q&&!q.train)return q}return null}
-function buildNames(){let last=0,dn=null;canvas.addEventListener('pointermove',e=>{if(e.pointerType==='touch'||e.buttons||RIDE){if(e.buttons)tip(null);return}const n=performance.now();if(n-last<70)return;last=n;const q=nameAt(e.clientX,e.clientY);canvas.style.cursor=q&&q.train?'pointer':'grab';tip(q,e.clientX,e.clientY)});canvas.addEventListener('pointerleave',e=>{if(e.pointerType!=='touch')tip(null)});
+function buildNames(){document.fonts?.load('600 30px "Josefin Sans"').then(()=>BEAM.w=0,()=>{});let last=0,dn=null;canvas.addEventListener('pointermove',e=>{if(e.pointerType==='touch'||e.buttons||RIDE){if(e.buttons)tip(null);return}const n=performance.now();if(n-last<70)return;last=n;const q=nameAt(e.clientX,e.clientY);canvas.style.cursor=q&&q.train?'pointer':'grab';tip(q,e.clientX,e.clientY)});canvas.addEventListener('pointerleave',e=>{if(e.pointerType!=='touch')tip(null)});
   canvas.addEventListener('pointerdown',e=>{dn=[e.clientX,e.clientY,performance.now()]});canvas.addEventListener('pointerup',e=>{if(!dn||hypot(e.clientX-dn[0],e.clientY-dn[1])>(e.pointerType==='touch'?14:6)||performance.now()-dn[2]>(e.pointerType==='touch'?600:400)||e.button)return;if(RIDE)return;const q=nameAt(e.clientX,e.clientY)||(e.pointerType==='touch'?nearTap(e.clientX,e.clientY):null);if(q&&q.train){ride(q.train);return}if(e.pointerType==='touch'){clearTimeout(tipT);tip(q,e.clientX,e.clientY-30);tipT=setTimeout(()=>tip(null),6000)}});
   $('off').onclick=()=>ride(null);addEventListener('keydown',e=>{if(e.key==='Escape'&&RIDE)ride(null)});
   let g=null;canvas.addEventListener('pointerdown',e=>{if(RIDE)g=[e.clientX,e.clientY]});canvas.addEventListener('pointermove',e=>{if(!RIDE||!g)return;RIDE.yaw-=(e.clientX-g[0])*.0042;RIDE.tilt=clamp(RIDE.tilt-(e.clientY-g[1])*.003,-.5,.5);g=[e.clientX,e.clientY]});addEventListener('pointerup',()=>g=null)}
@@ -2637,6 +2638,16 @@ function beamAt(q){if(q&&q.b){if(!BEAM.q||BEAM.q.t!==q.t){if(BEAM.k>.05&&BEAM.q)
 function beamStep(dt){if(!BEAM.m)return;BEAM.k+=((BEAM.on?1:0)-BEAM.k)*(1-exp(-dt*(BEAM.on?9:5)));const v=BEAM.k>.01&&!!BEAM.q;BEAM.m.visible=BEAM.r.visible=v;if(!v)return;const[x,z,r]=BEAM.q.b,y=isSea(x,z)?0:groundY(x,z),d=hypot(camera.position.x-x,camera.position.y-y,camera.position.z-z),w=clamp(max(r*.16,d*.0065),2.5,60);
   BEAM.un.uB.value=BEAM.k;BEAM.m.position.set(x,y-2,z);BEAM.m.scale.set(w,(500+d*.12)*(.35+.65*BEAM.k),w);BEAM.r.position.set(x,y+1.5,z);const R=max(r*.62,w*1.7)*(1.25-.25*BEAM.k);BEAM.r.scale.set(R,1,R)}
 
+/* the name rides on the beam: across the column, clear of the clock, map and controls */
+const _lb=new THREE.Vector3();
+function labelStep(){const e=BEAM.lab;if(!e||!BEAM.q||!e.classList.contains('bm'))return;if(!BEAM.w||BEAM.vw!==innerWidth||BEAM.wt!==e.textContent){BEAM.w=e.offsetWidth;BEAM.h=e.offsetHeight;BEAM.vw=innerWidth;BEAM.wt=e.textContent}
+  camera.updateMatrixWorld();const[x,z,r]=BEAM.q.b,y=isSea(x,z)?0:groundY(x,z),d=hypot(camera.position.x-x,camera.position.y-y,camera.position.z-z),P=h=>{_lb.set(x,y+h,z).applyMatrix4(camera.matrixWorldInverse);const f=_lb.z<-1;_lb.applyMatrix4(camera.projectionMatrix);return[(_lb.x+1)*innerWidth/2,(1-_lb.y)*innerHeight/2,f]};
+  const a=P(0),b=P(500+d*.12);if(!a[2]&&!b[2]){e.style.visibility='hidden';return}e.style.visibility='';
+  const top=innerWidth<760?170:84,bot=innerHeight-(innerWidth<760?130:96)-BEAM.h,y0=a[2]?a[1]:innerHeight,y1=b[2]?b[1]:0,lo=max(y1,top),hi=min(y0,bot+BEAM.h);
+  const Y=clamp(hi-(hi-lo)*.62-BEAM.h/2,top,max(top,bot)),t=a[2]&&b[2]&&abs(y0-y1)>1?clamp((Y+BEAM.h/2-y0)/(y1-y0),0,1):0,X=a[2]?mix_(a[0],b[2]?b[0]:a[0],t):b[0];
+  e.style.transform=`translate(${clamp(X-BEAM.w/2,12,max(12,innerWidth-BEAM.w-12)).toFixed(1)}px,${Y.toFixed(1)}px)`}
+const mix_=(a,b,t)=>a+(b-a)*t;
+
 /* ============================================================ 12. things that move */
 const flat=g=>{g=g.index?g.toNonIndexed():g;g.computeVertexNormals();for(const k of Object.keys(g.attributes))if(!['position','normal'].includes(k))g.deleteAttribute(k);return g};
 const smooth=g=>{g=g.index?g.toNonIndexed():g;for(const k of Object.keys(g.attributes))if(!['position','normal'].includes(k))g.deleteAttribute(k);return g};
@@ -2875,7 +2886,7 @@ function step(real,render=true){
   controls.autoRotate=drift&&!tween&&performance.now()>hold;if(tween)controls.stop();if(!RIDE)controls.update(real);
   if(RIDE)rideStep(dt);fireworkStep(dt);beamStep(real);
   const tg=controls.target,cg=landY(camera.position.x,camera.position.z)+1.7;
-  const alt=camera.position.y-cg;camera.near=clamp(alt*.05,.6,14);camera.updateProjectionMatrix();camera.updateMatrixWorld();
+  const alt=camera.position.y-cg;camera.near=clamp(alt*.05,.6,14);camera.updateProjectionMatrix();camera.updateMatrixWorld();labelStep();
   const look=new THREE.Vector3(0,0,-1).applyQuaternion(camera.quaternion),far=min(camera.position.distanceTo(tg),220+alt*2.2);focus.copy(camera.position).addScaledVector(look,far*.75);focus.y=isSea(focus.x,focus.z)?0:groundY(focus.x,focus.z);const high=alt>420;
   ALT=alt;if(waterMesh)waterMesh.position.set(camera.position.x,0,camera.position.z);
   // life
